@@ -4,6 +4,7 @@ import re
 import torch
 
 from protein_information_system.helpers.layers import validate_layer_indices
+from protein_information_system.operation.embedding.proccess.sequence.pooling import residue_mask
 
 
 def load_model(model_name, conf):
@@ -127,7 +128,13 @@ def embedding_task(
 
                 # Build a broadcastable mask to exclude padded tokens from the mean.
                 # attention_mask: [B, L] with 1 for valid tokens and 0 for padding.
-                mask = inputs.attention_mask.unsqueeze(-1).type_as(hidden_states[-1])  # [B, L, 1]
+                spans = []
+                for idx, seq in enumerate(batch_sequences):
+                    original = sequences[i + idx]["sequence"]
+                    prefix = ("<AA2fold> " if use_aa2fold else "") if original.isupper() else "<fold2AA> "
+                    processed = seq["processed_sequence"]
+                    spans.append((prefix, processed[len(prefix):], len(original)))
+                mask = residue_mask(tokenizer, inputs, spans).unsqueeze(-1).type_as(hidden_states[-1])
 
                 # ✅ Validate configured layer indices (reverse indexing: 0=last)
                 valid_layers = validate_layer_indices(

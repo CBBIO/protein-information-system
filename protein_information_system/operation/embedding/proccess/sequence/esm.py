@@ -3,6 +3,7 @@ from transformers import AutoTokenizer, EsmModel
 import torch
 
 from protein_information_system.helpers.layers import validate_layer_indices
+from protein_information_system.operation.embedding.proccess.sequence.pooling import residue_mask
 
 
 def load_model(model_name, conf):
@@ -38,11 +39,9 @@ def _zero_special_tokens_inplace(attn_mask: torch.Tensor) -> torch.Tensor:
     Returns:
         torch.Tensor: Modified mask with CLS/BOS and EOS positions set to 0.
     """
-    # CLS/BOS is at index 0 for ESM tokenization
-    attn_mask[:, 0] = 0
-
-    # Identify EOS as the last non-pad position per sequence: sum(mask)-1
+    # Determine the final position before clearing BOS.
     lengths = attn_mask.sum(dim=1)  # [B]
+    attn_mask[:, 0] = 0
     # Guard against empty sequences (should not happen, but keep robust)
     lengths = torch.clamp(lengths, min=1)
     last_idx = (lengths - 1).to(torch.long)  # [B]
@@ -126,8 +125,7 @@ def embedding_task(
                 )
 
                 # Build a mask that excludes padding AND special tokens (CLS/BOS, EOS)
-                mask = tokens["attention_mask"].clone()  # [B, L]
-                mask = _zero_special_tokens_inplace(mask)  # zero CLS/BOS and EOS
+                mask = residue_mask(tokenizer, tokens, [("", sequence, len(sequence))])
                 mask_f = mask.unsqueeze(-1).type_as(hidden_states[-1])  # [B, L, 1]
 
                 for li in valid_layers:
