@@ -24,8 +24,14 @@ jobs:
 
       - name: Install dependencies
         run: |
-          poetry install
-          pip3 install coverage pytest
+          poetry install --only dev --no-root
+          # Install matching CPU wheels before resolving PIS runtime dependencies.
+          poetry run python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 torchvision==0.26.0
+          poetry run python -m pip install .
+          poetry run python -m pip check
+
+      - name: Check embedding imports
+        run: poetry run python -c 'import torchvision; from transformers import T5EncoderModel'
 
       - name: Start RabbitMQ container
         run: |
