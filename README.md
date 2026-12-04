@@ -272,3 +272,12 @@ This command will trigger the complete workflow, starting from the initial data 
 
 You can customize the sequence of tasks executed by modifying `main.py` or adjusting the relevant parameters in the `config.yaml` file. This allows you to tailor the extraction process to meet specific research needs or to experiment with different data processing configurations.
 
+# Embedding pooling compatibility
+
+Sequence embeddings use residue-only mean pooling. Padding, boundary tokens,
+and control tokens are excluded from the mean while required control tokens
+remain in the model input. Existing reference or cached embeddings may use a
+different pooling or preprocessing convention. Rebuild or version reference
+artifacts and validate retrieval before comparing them to new embeddings.
+Historical ProtT5 artifacts may also use a different input prefix.
+
