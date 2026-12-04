@@ -15,6 +15,7 @@ class TestAccessionManager(unittest.TestCase):
         config_path = os.path.join('protein_information_system/config/', "config.yaml")
         config = read_yaml_config(config_path)
         config['search_criteria'] = '(structure_3d:true)'
+        config['limit_execution'] = 5
         constants_path = os.path.join('protein_information_system/config/', "constants.yaml")
         config['constants'] = constants_path
         self.extractor = AccessionManager(config)
