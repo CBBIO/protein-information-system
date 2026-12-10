@@ -3,7 +3,13 @@
 This changelog starts at version 2.0.0.  
 Previous history is not included.
 
-## [3.2.0] - Unreleased
+## [3.2.1]
+
+Mean pooling for ESM-2, ProtT5, ProstT5, and Ankh3-Large now uses only
+residue tokens. Use query embeddings and reference vectors generated with the
+same preprocessing and pooling.
+
+## [3.2.0] - 2026-11-10
 
 Errors in queue-based tasks are no longer silently lost: they are logged and
 counted, can fail the run, and permanent errors no longer loop forever.

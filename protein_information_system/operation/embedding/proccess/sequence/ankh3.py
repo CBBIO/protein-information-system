@@ -3,6 +3,7 @@ from transformers import T5Tokenizer, T5EncoderModel
 import torch
 
 from protein_information_system.helpers.layers import validate_layer_indices
+from protein_information_system.operation.embedding.proccess.sequence.pooling import residue_mask
 
 
 def load_model(model_name, conf):
@@ -109,7 +110,8 @@ def embedding_task(
                 )
 
                 # Broadcastable mask to exclude padding from the mean (1=valid token, 0=padding)
-                mask = inputs.attention_mask.unsqueeze(-1).type_as(hidden_states[-1])  # [B, L, 1]
+                spans = [("[NLU]", seq["sequence"], len(seq["sequence"])) for seq in batch]
+                mask = residue_mask(tokenizer, inputs, spans).unsqueeze(-1).type_as(hidden_states[-1])
 
                 for li in valid_layers:
                     # Reverse selection: 0 -> last, 1 -> penultimate, ...
