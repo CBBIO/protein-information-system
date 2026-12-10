@@ -63,11 +63,17 @@ def test_backends_pool_only_residues(module, name, bos):
                                     (1, 1): 38 / 3, (2, 1): 11})
 
 
-def test_mask_rejects_unexpected_tokenization():
+@pytest.mark.parametrize("text,residues,count,message", [
+    ("", "", 0, "no residues"),
+    ("AC", "AC", 3, "one token per residue"),
+    ("AD", "AC", 2, "unique residue span"),
+    ("ACAC", "AC", 2, "unique residue span"),
+])
+def test_mask_rejects_unexpected_tokenization(text, residues, count, message):
     tokenizer = Tokenizer()
-    batch = tokenizer.batch_encode_plus(["AC"])
-    with pytest.raises(ValueError, match="one token per residue"):
-        residue_mask(tokenizer, batch, [("", "AC", 3)])
+    batch = tokenizer.batch_encode_plus([text])
+    with pytest.raises(ValueError, match=message):
+        residue_mask(tokenizer, batch, [("", residues, count)])
 
 
 def test_esm_mask_preserves_last_residue_with_padding():
